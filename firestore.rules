@@ -1,0 +1,14 @@
+rules_version = '2';
+service cloud.firestore {
+ match /databases/{database}/documents {
+  function owner(uid) { return request.auth != null && request.auth.uid == uid; }
+  match /users/{uid}/subjects/{id} {
+   allow read, delete: if owner(uid);
+   allow create, update: if owner(uid) && request.resource.data.keys().hasOnly(['name']) && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 80;
+  }
+  match /users/{uid}/tasks/{id} {
+   allow read, delete: if owner(uid);
+   allow create, update: if owner(uid) && request.resource.data.keys().hasOnly(['title','subject','priority','due','done']) && request.resource.data.title is string && request.resource.data.title.size() > 0 && request.resource.data.title.size() <= 150 && request.resource.data.subject is string && request.resource.data.subject.size() <= 80 && request.resource.data.priority in ['Low','Medium','High'] && request.resource.data.due is string && request.resource.data.due.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}') && request.resource.data.done is bool;
+  }
+ }
+}
